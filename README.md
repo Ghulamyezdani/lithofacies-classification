@@ -35,6 +35,21 @@ For comparison, on the same two wells the [contest leaderboard](https://github.c
 | [05](notebooks/05_tune_and_study_errors.ipynb) | Tunes the models, studies errors and fixes the blind-test rules |
 | [06](notebooks/06_blind_test.ipynb) | Scores the two blind wells once |
 
+## Upload a new well
+
+The app takes a CSV or LAS file and returns the predicted rock types, a short written interpretation and tables to download.
+
+- **Logs needed:** depth, gamma ray, deep resistivity, neutron porosity, and density porosity or bulk density. PE is optional. Common names such as DEPT, ILD, LLD, AT90 and PEF are recognised.
+- **Interpretation:** shale volume, carbonate and siliciclastic layers, better reservoir rock, a resistivity check for possible water, and depths where the logs look doubtful. It is written by fixed rules from the numbers, following notebook 3.
+- **Without `NM_M` and `RELPOS`:** most new wells lack these two geological inputs, so the app switches to a model using the five logs alone. With whole-well validation it scores 0.44 accuracy and 0.42 macro F1, against 0.50 and 0.46 for the full model. It was not scored on the blind wells, because they were kept for the final model only.
+
+| File | What it does |
+| --- | --- |
+| `app.py` | The Streamlit page |
+| `facies.py` | Loads the training data and fits the model |
+| `read_well.py` | Reads an uploaded file and converts names and units |
+| `interpret.py` | Turns logs and predictions into an interpretation |
+
 ## Run it
 
 ```
@@ -49,7 +64,8 @@ In the demo, each labelled well is predicted by a model trained on the other eig
 ## Limits
 
 - The model learned from one geological setting in Kansas. It should not be used on another field without new labelled wells.
-- It needs `NM_M` and `RELPOS`, which come from a geologist's interpretation of the layers.
+- The full model needs `NM_M` and `RELPOS`, which come from a geologist's interpretation of the layers. The logs-only model is weaker.
+- Uploaded porosity logs are assumed to be on a limestone scale.
 - PE is missing in two wells and is filled with the median of the training wells.
 - Two blind wells are a small test: accuracy was 0.58 in one and 0.45 in the other.
 - Water saturation is not calculated, because the data has no formation water resistivity.

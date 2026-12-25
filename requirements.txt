@@ -3,3 +3,4 @@ pandas>=2.2
 numpy>=2.0
 matplotlib>=3.9
 scikit-learn>=1.6
+lasio>=0.31

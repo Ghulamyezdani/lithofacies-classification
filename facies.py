@@ -38,25 +38,26 @@ def load_blind_wells():
     return logs.merge(core[["Well Name", "Depth", "core"]], on=["Well Name", "Depth"], how="left")
 
 
-def train_model(wells):
-    """The final model chosen in notebook 5."""
+def train_model(wells, features=FEATURES):
+    """The final model chosen in notebook 5. With features=LOGS it uses the five logs alone."""
     model = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
                           SVC(C=1, gamma=0.03, class_weight="balanced"))
-    return model.fit(wells[FEATURES], wells["core"])
+    return model.fit(wells[features], wells["core"])
 
 
 def add_predictions(model, well):
     """Add the predicted facies, and the gap between the best and second-best facies score."""
-    ranked = np.sort(model.decision_function(well[FEATURES]), axis=1)
-    return well.assign(predicted=model.predict(well[FEATURES]), gap=ranked[:, -1] - ranked[:, -2])
+    inputs = well[list(model.feature_names_in_)]
+    ranked = np.sort(model.decision_function(inputs), axis=1)
+    return well.assign(predicted=model.predict(inputs), gap=ranked[:, -1] - ranked[:, -2])
 
 
-def predict_labelled_wells(wells):
+def predict_labelled_wells(wells, features=FEATURES):
     """Predict each labelled well with a model trained on the other eight."""
     parts = []
     for name in wells["Well Name"].unique():
         held_out = wells["Well Name"] == name
-        parts.append(add_predictions(train_model(wells[~held_out]), wells[held_out]))
+        parts.append(add_predictions(train_model(wells[~held_out], features), wells[held_out]))
     return pd.concat(parts)
 
 
